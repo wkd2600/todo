@@ -170,7 +170,7 @@
       width: 90px;
       height: 4px;
       border-radius: 999px;
-      background: linear-gradient(to right, #d1fae5, #bfdbfe, #fecaca);
+      background: #e5e7eb; /* 단색 회색 */
       outline: none;
     }
 
@@ -239,7 +239,7 @@
     .tabs {
       display: flex;
       gap: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       border-radius: 999px;
       padding: 3px;
       background: #f3f4f6;
@@ -277,6 +277,34 @@
 
     .view.active {
       display: block;
+    }
+
+    /* 기한 색상 가이드 */
+    .due-legend {
+      margin: 2px 4px 10px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .due-legend-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .due-legend-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        #dcfce7,
+        #dbeafe,
+        #fef9c3,
+        #fed7aa,
+        #fecaca,
+        #fee2e2
+      );
+      border: 1px solid #e5e7eb;
     }
 
     /* 버블 뷰 */
@@ -491,6 +519,7 @@
       flex-direction: column;
       gap: 2px;
       position: relative;
+      cursor: pointer;
     }
 
     .calendar-day.other-month {
@@ -747,6 +776,15 @@
         <span class="icon">📅</span>달력 보기
       </button>
     </nav>
+
+    <!-- 기한 색상 안내 막대 -->
+    <div class="due-legend">
+      <div class="due-legend-top">
+        <span>기한 여유 있음 (3주 이상)</span>
+        <span>오늘 / 지남 (D-0 / D+)</span>
+      </div>
+      <div class="due-legend-bar"></div>
+    </div>
 
     <!-- 버블 뷰 -->
     <section id="view-bubbles" class="view active">
@@ -1379,6 +1417,34 @@
         }
 
         dayEl.appendChild(tasksWrapper);
+
+        // 날짜 클릭해서 일정 추가
+        dayEl.addEventListener("click", () => {
+          const title = prompt(
+            `${cellDateStr}에 추가할 일정 이름을 입력하세요:`
+          );
+          if (!title) return;
+          const trimmed = title.trim();
+          if (!trimmed) return;
+
+          const importance = Number(taskImportanceInput.value) || 50;
+
+          const newTask = {
+            id:
+              Date.now().toString(36) +
+              Math.random().toString(36).slice(2),
+            title: trimmed,
+            importance,
+            dueDate: cellDateStr,
+            completed: false,
+            createdAt: Date.now(),
+          };
+
+          tasks.push(newTask);
+          saveTasks();
+          renderAll();
+        });
+
         calendarGrid.appendChild(dayEl);
       }
     }
